@@ -1,5 +1,6 @@
 package net.minecraft.world.biome;
 
+import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.util.BlockPos;
 import net.minecraft.world.gen.NoiseGeneratorSimplex;
 import net.mineshaft.NetherConfig;
@@ -38,7 +39,7 @@ public class WorldChunkManagerHell extends WorldChunkManager
         simplexNoise = new NoiseGeneratorSimplex(new Random(seed));
         simplexNoise_second = new NoiseGeneratorSimplex(new Random(seed+1236767));
         decoratorNoise = new NoiseGeneratorSimplex(new Random(109437328979L));
-        useBiomes = useNetherBiomes;
+        useBiomes = DedicatedServer.getServer().hasNetherBiomes();
     }
 
     /**

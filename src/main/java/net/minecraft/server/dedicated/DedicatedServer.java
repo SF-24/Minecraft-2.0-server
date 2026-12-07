@@ -150,6 +150,8 @@ public class DedicatedServer extends MinecraftServer implements IServer
             this.minecartAccelerationConstant=this.settings.getFloatProperty("minecart-acceleration-constant", getMinecartDefaultAccelerationConstant());
             this.minecartMaximumSpeed=this.settings.getFloatProperty("minecart-maximum-speed",0.8f);
 
+            this.enableNetherBiomes=this.settings.getBooleanProperty("use-nether-biomes",true);
+
             if (this.settings.getIntProperty("difficulty", 1) < 0)
             {
                 this.settings.setProperty("difficulty", 0);

@@ -108,6 +108,9 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
     public float minecartAccelerationConstant;
     public float minecartMaximumSpeed;
 
+    /** World settings */
+    public boolean enableNetherBiomes;
+
     /** The percentage of the current task finished so far. */
     public int percentDone;
 
@@ -784,6 +787,11 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
         return true;
     }
 
+    public boolean hasNetherBiomes()
+    {
+        return enableNetherBiomes;
+    }
+
     public void registerTickable(ITickable tickable)
     {
         this.playersOnline.add(tickable);
@@ -974,7 +982,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
      */
     public String getMinecraftVersion()
     {
-        return "2.0-snapshot-0.4.2m";
+        return "2.0-snapshot-0.4.3";
     }
 
     /**

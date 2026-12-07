@@ -26,6 +26,7 @@ import java.util.Map;
 
 public abstract class EntityMinecart extends Entity implements IWorldNameable
 {
+    private boolean isGoingUpSlope;
     private static final float maximumSpeed = DedicatedServer.getServer().getMinecartMaximumSpeed();
     private static final float minecartAcceleration = DedicatedServer.getServer().getMinecartAccelerationConstant();
 
@@ -409,7 +410,7 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable
     // modified from 0.4D
     protected double getMaximumSpeed()
     {
-        return maximumSpeed;
+        return isGoingUpSlope?0.4:maximumSpeed;
     }
 
     protected double getAccelerationConstant() { return minecartAcceleration; }
@@ -575,24 +576,26 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable
         this.posX = d19 + d1 * d18;
         this.posZ = d20 + d2 * d18;
         this.setPosition(this.posX, this.posY, this.posZ);
-        double d22 = this.motionX;
-        double d23 = this.motionZ;
+        double xSpeed = this.motionX;
+        double zSpeed = this.motionZ;
 
         if (this.riddenByEntity != null)
         {
-            d22 *= 0.75D;
-            d23 *= 0.75D;
+            xSpeed *= 0.75D;
+            zSpeed *= 0.75D;
         }
 
-        d22 = MathHelper.clamp_double(d22, -getMaximumSpeed(), getMaximumSpeed());
-        d23 = MathHelper.clamp_double(d23, -getMaximumSpeed(), getMaximumSpeed());
+        isGoingUpSlope = isGoingUpSlope(blockrailbase$enumraildirection);
+
+        xSpeed = MathHelper.clamp_double(xSpeed, -getMaximumSpeed(), getMaximumSpeed());
+        zSpeed = MathHelper.clamp_double(zSpeed, -getMaximumSpeed(), getMaximumSpeed());
 
 //        if(this.getMaximumSpeedSquared()<(d22*d22+d23*d23)) {
 //            d22 = d22/(Math.sqrt(this.getSpeedSquared()))*this.getMaximumSpeed();
 //            d23 = d23/(Math.sqrt(this.getSpeedSquared()))*this.getMaximumSpeed();
 //        }
 
-        this.moveEntity(d22, 0.0D, d23);
+        this.moveEntity(xSpeed, 0.0D, zSpeed);
 
         if (aint[0][1] != 0 && MathHelper.floor_double(this.posX) - p_180460_1_.getX() == aint[0][0] && MathHelper.floor_double(this.posZ) - p_180460_1_.getZ() == aint[0][2])
         {
@@ -1109,5 +1112,16 @@ public abstract class EntityMinecart extends Entity implements IWorldNameable
                 ID_LOOKUP.put(Integer.valueOf(entityminecart$enumminecarttype.getNetworkID()), entityminecart$enumminecarttype);
             }
         }
+    }
+
+    protected boolean isGoingUpSlope(BlockRailBase.EnumRailDirection dir)
+    {
+        return switch (dir) {
+            case ASCENDING_EAST -> this.motionX > 0.0D;
+            case ASCENDING_WEST -> this.motionX < 0.0D;
+            case ASCENDING_SOUTH -> this.motionZ > 0.0D;
+            case ASCENDING_NORTH -> this.motionZ < 0.0D;
+            default -> false;
+        };
     }
 }
