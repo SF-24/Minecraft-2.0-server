@@ -564,7 +564,7 @@ public class ContainerRepair extends Container
 
             if (index == 2)
             {
-                if (!this.mergeItemStack(itemstack1, 3, 39, true))
+                if (!this.mergeItemStack(itemstack1, 3, 37, true))
                 {
                     return null;
                 }

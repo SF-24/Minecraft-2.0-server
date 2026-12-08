@@ -3,7 +3,7 @@ package net.minecraft.world.gen.helper;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.gen.layer.GenLayer;
 
-import static net.minecraft.world.biome.BiomeGenBase.oceanList;
+import static net.minecraft.world.biome.BiomeGenBase.*;
 
 public class RandomBiomeGenHelper {
 
@@ -27,8 +27,7 @@ public class RandomBiomeGenHelper {
         } else if (k >= 1 && k <= 4) {
             // a -> getIntCache? or aint1 or this.nextInt
             int biome = (getRandomBiomeList()[genLayer.nextInt(getRandomBiomeList().length)]).biomeID;
-            BiomeList.getBiomeOverrides(biome, genLayer);
-            //                        if(((biome== stoneMountains.biomeID) && (this.nextInt(5)==0)) || ((biome== icePlains.biomeID) && (this.nextInt(20)==0))) biome=BiomeGenBase.frozenMesa.biomeID;
+            biome = BiomeList.getBiomeOverrides(biome, genLayer);
 
             aint1[j + i * areaWidth] = biome;
         } else {

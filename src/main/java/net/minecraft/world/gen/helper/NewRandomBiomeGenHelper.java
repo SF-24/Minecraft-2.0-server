@@ -31,7 +31,7 @@ public class NewRandomBiomeGenHelper {
             aint1[j + i * areaWidth] = k;
         } else if (k >= 1 && k <= 4) {
             int biome = (getBiomeList(k)[genLayer.nextInt(getBiomeList(k).length)]).biomeID;
-            BiomeList.getBiomeOverrides(biome, genLayer);
+            biome = BiomeList.getBiomeOverrides(biome, genLayer);
 
             aint1[j + i * areaWidth] = biome;
         } else {

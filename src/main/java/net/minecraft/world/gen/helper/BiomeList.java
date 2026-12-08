@@ -8,6 +8,7 @@ import static net.minecraft.world.biome.BiomeGenBase.*;
 public class BiomeList {
 
     public static final BiomeGenBase[] oceanBiomeList = {archipelago};
+
     public static final BiomeGenBase[] randomBiomeList = new BiomeGenBase[] {
             volcanic_wasteland, mesaPlateau, mesa,
             desert, desert, desert, savanna, savanna, plains,
@@ -16,12 +17,10 @@ public class BiomeList {
             forest, autumnalForest, taiga, megaTaiga, coldTaiga, stoneMountains,
             iceMountains, icePlains, icePlains, icePlains
     };
-
-
     public static final BiomeGenBase[] coldBiomeList = new BiomeGenBase[] {
-            volcanic_wasteland, iceMountains, extremeHills,
+            volcanic_wasteland, extremeHills, mesa,
             desert, desert, desert, savanna, plains, plains,
-            forest,birchForest, swampland, rainforest,
+            jungle,forest, swampland, rainforest,
             forest, roofedForest, extremeHills, plains, birchForest, swampland, roofedSwamp,
             forest, autumnalForest, taiga, megaTaiga, coldTaiga, stoneMountains,
             iceMountains, icePlains, icePlains, icePlains
@@ -39,6 +38,6 @@ public class BiomeList {
         if((biome==autumnalForest.biomeID || biome==birchForest.biomeID) && (genLayer.nextInt(4)==0)) biome=lorienForest.biomeID;
         if((biome== mesa.biomeID || biome== mesaPlateau.biomeID) && (genLayer.nextInt(5)==0)) biome= mesaPlateau_F.biomeID;
         return biome;
+        //                        if(((biome== stoneMountains.biomeID) && (this.nextInt(5)==0)) || ((biome== icePlains.biomeID) && (this.nextInt(20)==0))) biome=BiomeGenBase.frozenMesa.biomeID;
     }
-
 }
