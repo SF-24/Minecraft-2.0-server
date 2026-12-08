@@ -22,13 +22,7 @@ import net.minecraft.entity.IMerchant;
 import net.minecraft.entity.passive.EntityHorse;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.init.Items;
-import net.minecraft.inventory.Container;
-import net.minecraft.inventory.ContainerChest;
-import net.minecraft.inventory.ContainerHorseInventory;
-import net.minecraft.inventory.ContainerMerchant;
-import net.minecraft.inventory.ICrafting;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.SlotCrafting;
+import net.minecraft.inventory.*;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemMapBase;
@@ -1300,5 +1294,21 @@ public class EntityPlayerMP extends EntityPlayer implements ICrafting
     protected CooldownTracker createCooldownTracker()
     {
         return new CooldownTrackerServer(this);
+    }
+
+    // Research gui
+    public void displayResearchGui()
+    {
+        this.getNextWindowId();
+        this.playerNetServerHandler.sendPacket(
+                new S2DPacketOpenWindow(
+                        this.currentWindowId,
+                        "minecraft:research",
+                        new ChatComponentTranslation("container.research")
+                )
+        );
+        this.openContainer = new ContainerResearch(this.inventory, this.worldObj);
+        this.openContainer.windowId = this.currentWindowId;
+        this.openContainer.onCraftGuiOpened(this);
     }
 }

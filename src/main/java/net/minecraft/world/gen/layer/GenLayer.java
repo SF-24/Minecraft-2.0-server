@@ -25,7 +25,7 @@ public abstract class GenLayer
     /** base seed to the LCG prng provided via the constructor */
     protected long baseSeed;
 
-    public static GenLayer[] initializeAllBiomeGenerators(long seed, WorldType p_180781_2_, String p_180781_3_)
+    public static GenLayer[] initializeAllBiomeGenerators(long seed, WorldType worldType, String p_180781_3_)
     {
         GenLayer genlayer = new GenLayerIsland(1L);
         genlayer = new GenLayerFuzzyZoom(2000L, genlayer);
@@ -34,8 +34,15 @@ public abstract class GenLayer
         GenLayerAddIsland genlayeraddisland1 = new GenLayerAddIsland(2L, genlayerzoom);
         genlayeraddisland1 = new GenLayerAddIsland(50L, genlayeraddisland1);
         genlayeraddisland1 = new GenLayerAddIsland(70L, genlayeraddisland1);
-        GenLayerRemoveTooMuchOcean genlayerremovetoomuchocean = new GenLayerRemoveTooMuchOcean(2L, genlayeraddisland1);
-        GenLayerAddSnow genlayeraddsnow = new GenLayerAddSnow(2L, genlayerremovetoomuchocean);
+        GenLayerAddSnow genlayeraddsnow;
+        if(worldType==WorldType.SEMI_RANDOM_BIOMES||worldType==WorldType.DEFAULT_1_1) {
+            // Do not reduce ocean size
+            genlayeraddsnow = new GenLayerAddSnow(2L, genlayeraddisland);
+        }
+        else {
+            GenLayerRemoveTooMuchOcean genlayerremovetoomuchocean = new GenLayerRemoveTooMuchOcean(2L, genlayeraddisland1);
+            genlayeraddsnow = new GenLayerAddSnow(2L, genlayerremovetoomuchocean);
+        }
         GenLayerAddIsland genlayeraddisland2 = new GenLayerAddIsland(3L, genlayeraddsnow);
         GenLayerEdge genlayeredge = new GenLayerEdge(2L, genlayeraddisland2, GenLayerEdge.Mode.COOL_WARM);
         genlayeredge = new GenLayerEdge(2L, genlayeredge, GenLayerEdge.Mode.HEAT_ICE);
@@ -50,28 +57,28 @@ public abstract class GenLayer
         int i = 4;
         int j = i;
 
-        if (p_180781_2_ == WorldType.CUSTOMIZED && p_180781_3_.length() > 0)
+        if (worldType == WorldType.CUSTOMIZED && p_180781_3_.length() > 0)
         {
             chunkprovidersettings = ChunkProviderSettings.Factory.jsonToFactory(p_180781_3_).func_177864_b();
             i = chunkprovidersettings.biomeSize;
             j = chunkprovidersettings.riverSize;
         }
 
-        if (p_180781_2_ == WorldType.ALPHA)
+        if (worldType == WorldType.ALPHA)
         {
             // biome size:
             i = 5;
             // To think about
         }
 
-        if (p_180781_2_ == WorldType.LARGE_BIOMES)
+        if (worldType == WorldType.LARGE_BIOMES)
         {
             i = 6;
         }
 
         GenLayer lvt_8_1_ = GenLayerZoom.magnify(1000L, genlayer4, 0);
         GenLayerRiverInit genlayerriverinit = new GenLayerRiverInit(100L, lvt_8_1_);
-        GenLayerBiome lvt_9_1_ = new GenLayerBiome(200L, genlayer4, p_180781_2_, p_180781_3_);
+        GenLayerBiome lvt_9_1_ = new GenLayerBiome(200L, genlayer4, worldType, p_180781_3_);
         GenLayer genlayer6 = GenLayerZoom.magnify(1000L, lvt_9_1_, 2);
         GenLayerBiomeEdge genlayerbiomeedge = new GenLayerBiomeEdge(1000L, genlayer6);
         GenLayer lvt_10_1_ = GenLayerZoom.magnify(1000L, genlayerriverinit, 2);
@@ -156,7 +163,7 @@ public abstract class GenLayer
     /**
      * returns a LCG pseudo random number from [0, x). Args: int x
      */
-    protected int nextInt(int p_75902_1_)
+    public int nextInt(int p_75902_1_)
     {
         int i = (int)((this.chunkSeed >> 24) % (long)p_75902_1_);
 

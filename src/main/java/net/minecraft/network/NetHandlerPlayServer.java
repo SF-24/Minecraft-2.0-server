@@ -887,6 +887,11 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable
 
                 break;
 
+            case OPEN_RESEARCH_INVENTORY:
+                this.playerEntity.closeContainer();
+                this.playerEntity.displayResearchGui();
+                break;
+
             default:
                 throw new IllegalArgumentException("Invalid client command!");
         }

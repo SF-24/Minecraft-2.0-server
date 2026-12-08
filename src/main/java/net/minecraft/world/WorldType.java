@@ -5,28 +5,34 @@ public class WorldType
     /** List of world types. */
     public static final WorldType[] worldTypes = new WorldType[16];
 
-    /** Default world type. */
-    public static final WorldType DEFAULT = (new WorldType(6, "old_default", 1)).setVersioned();
+    /** Random biomes world type */
+    public static final WorldType RANDOM_BIOMES = new WorldType(0, "randomBiomes");
+
+    /** Random biomes world type */
+    public static final WorldType SEMI_RANDOM_BIOMES = new WorldType(1, "semiRandomBiomes");
 
     /** Flat world type. */
-    public static final WorldType FLAT = new WorldType(1, "flat");
+    public static final WorldType FLAT = new WorldType(2, "flat");
 
     /** Large Biome world Type. */
-    public static final WorldType LARGE_BIOMES = new WorldType(2, "largeBiomes");
+    public static final WorldType LARGE_BIOMES = new WorldType(3, "largeBiomes");
 
     /** amplified world type */
-    public static final WorldType AMPLIFIED = (new WorldType(3, "amplified")).setNotificationData();
-    public static final WorldType CUSTOMIZED = new WorldType(4, "customized");
-    public static final WorldType DEBUG_WORLD = new WorldType(5, "debug_all_block_states");
+    public static final WorldType AMPLIFIED = (new WorldType(4, "amplified")).setNotificationData();
+    public static final WorldType CUSTOMIZED = new WorldType(5, "customized");
+    public static final WorldType DEBUG_WORLD = new WorldType(6, "debug_all_block_states");
+
+    /** Default world type. */
+    public static final WorldType DEFAULT = (new WorldType(7, "old_default", 1)).setVersioned();
 
     /** Default (1.1) world type. */
     public static final WorldType DEFAULT_1_1 = (new WorldType(8, "default_1_1", 0)).setCanBeCreated(false);
 
-    // alpha world type
+    /** Default world type. */
     public static final WorldType ALPHA = (new WorldType(9, "neon", 1));
 
-    /** Random biomes world type */
-    public static final WorldType RANDOM_BIOMES = new WorldType(0, "randomBiomes");
+    public static final WorldType CLIMATE_DEBUG = new WorldType(10, "climateDebug");
+
 
     /** ID for this world type. */
     private final int worldTypeId;
@@ -64,6 +70,22 @@ public class WorldType
     }
 
     /**
+     * Gets the translation key for the name of this world type.
+     */
+    public String getTranslateName()
+    {
+        return "generator." + this.worldType;
+    }
+
+    /**
+     * Gets the translation key for the info text for this world type.
+     */
+    public String getTranslatedInfo()
+    {
+        return this.getTranslateName() + ".info";
+    }
+
+    /**
      * Returns generatorVersion.
      */
     public int getGeneratorVersion()
@@ -83,6 +105,14 @@ public class WorldType
     {
         this.canBeCreated = enable;
         return this;
+    }
+
+    /**
+     * Gets whether this WorldType can be used to generate a new world.
+     */
+    public boolean getCanBeCreated()
+    {
+        return this.canBeCreated;
     }
 
     /**
@@ -118,6 +148,15 @@ public class WorldType
     public int getWorldTypeID()
     {
         return this.worldTypeId;
+    }
+
+    /**
+     * returns true if selecting this worldtype from the customize menu should display the generator.[worldtype].info
+     * message
+     */
+    public boolean showWorldInfoNotice()
+    {
+        return this.hasNotificationData;
     }
 
     /**
