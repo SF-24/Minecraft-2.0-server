@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import net.minecraft.block.*;
 import net.minecraft.entity.*;
 import net.minecraft.entity.boss.EntityDragon;
+import net.minecraft.entity.boss.EntityWildfire;
 import net.minecraft.entity.boss.EntityWither;
 import net.minecraft.entity.effect.EntityLightningBolt;
 import net.minecraft.entity.item.*;
@@ -149,6 +150,22 @@ public class EntitySnowball extends EntityThrowable {
                 } else if(!this.worldObj.isRemote && result.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
                     this.setDead();
                 }
+                break;
+            case 11:
+                // Wildfire fire bomb
+                // TODO: trigger an explosion
+                // Does not damage wildfire or blaze mobs
+                if(result.entityHit instanceof EntityWildfire || result.entityHit instanceof EntityBlaze) {
+                    return;
+                }
+
+                // If on the server
+                if(!this.worldObj.isRemote) {
+                    // Trigger a flaming explosion
+                    this.worldObj.newExplosion(result.entityHit, this.posX, result.entityHit!=null?this.posY+1:this.posY, this.posZ, 1.0F, true, false);
+                    this.setDead();
+                }
+
                 break;
         }
 

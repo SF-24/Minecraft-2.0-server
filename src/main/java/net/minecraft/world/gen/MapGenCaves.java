@@ -212,11 +212,11 @@ public class MapGenCaves extends MapGenBase
                                                     // Only 1/12 blocks attempt to decorate
                                                     // And function will only be parsed if the block is near a wall
                                                     // 0.0-> centre, 0.3-> near wall, 1.0-> edge of tunnel
-                                                    if(dz*dz+dx*dx < 0.4 && dy > 0.3) {  // Near ceiling
-                                                        if (randDecorator.nextInt(120) < (caveType!=null?caveType.getDecorationCount():1)) {
-                                                            CaveUtil.decorateCave(caveType, chunkPrimer, j3, j2, i2, randDecorator);
-                                                        }
-                                                    }
+//                                                    if(dz*dz+dx*dx < 0.4 && dy > 0.3) {  // Near ceiling
+//                                                        if (randDecorator.nextInt(120) < (caveType!=null?caveType.getDecorationCount():1)) {
+//                                                            CaveUtil.decorateCave(caveType, chunkPrimer, j3, j2, i2, randDecorator);
+//                                                        }
+//                                                    }
 
                                                     if (iblockstate2.getBlock() == Blocks.sand)
                                                     {
@@ -230,7 +230,7 @@ public class MapGenCaves extends MapGenBase
                                                     }
 
                                                     // Change the surface:
-                                                    CaveUtil.setCaveSurface(caveType,chunkPrimer,j3,j2,i2,randDecorator);
+//                                                    CaveUtil.setCaveSurface(caveType,chunkPrimer,j3,j2,i2,randDecorator);
                                                 }
                                             }
                                         }

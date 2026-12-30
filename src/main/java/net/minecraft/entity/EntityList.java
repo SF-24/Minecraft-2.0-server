@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.entity.ai.EntityMinecartMobSpawner;
 import net.minecraft.entity.boss.EntityDragon;
+import net.minecraft.entity.boss.EntityWildfire;
 import net.minecraft.entity.boss.EntityWither;
 import net.minecraft.entity.effect.EntityLightningBolt;
 import net.minecraft.entity.item.EntityArmorStand;
@@ -348,6 +349,7 @@ public class EntityList
         addMapping(EntityWitch.class, "Witch", 66, 3407872, 5349438);
         addMapping(EntityEndermite.class, "Endermite", 67, 1447446, 7237230);
         addMapping(EntityGuardian.class, "Guardian", 68, 5931634, 15826224);
+        addMapping(EntityWildfire.class, "Wildfire", 69, 16167425, 1447446);
         addMapping(EntityPig.class, "Pig", 90, 15771042, 14377823);
         addMapping(EntitySheep.class, "Sheep", 91, 15198183, 16758197);
         addMapping(EntityCow.class, "Cow", 92, 4470310, 10592673);
