@@ -12,7 +12,7 @@ public class EntityWildfireMovementUtil {
 
     public static boolean cantMoveTo(EntityWildfire wildFire, Vec3 pos) {
         Vec3 vec3d = new Vec3(wildFire.posX, wildFire.posY, wildFire.posZ);
-        if (pos.distanceTo(vec3d) > getMaxMoveDistance(wildFire)) {
+        if (pos.squareDistanceTo(vec3d) > Math.pow(getMaxMoveDistance(wildFire),2)) {
             return true;
         }
         // FIXED: Replaced level().clip(new ClipContext(...)) with worldObj.rayTraceBlocks(...)

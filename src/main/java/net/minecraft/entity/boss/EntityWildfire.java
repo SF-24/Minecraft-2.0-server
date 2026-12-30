@@ -15,7 +15,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.*;
 import net.minecraft.world.World;
 
-public class EntityWildfire extends EntityMob implements IBossDisplayData {
+public class EntityWildfire extends EntityMob {
     private static final int WATCHER_FLAGS = 16;
 
     // Pose
