@@ -1,6 +1,8 @@
 package net.minecraft.world.gen;
 
 import java.util.Random;
+
+import net.minecraft.block.BlockSandStone;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.BlockPos;
@@ -170,7 +172,7 @@ public class MapGenRavine extends MapGenBase
                                                 flag = true;
                                             }
 
-                                            if (iblockstate1.getBlock() == Blocks.stone || iblockstate1.getBlock() == Blocks.dirt || iblockstate1.getBlock() == Blocks.grass)
+                                            if (iblockstate1.getBlock() == Blocks.stone || iblockstate1.getBlock() == Blocks.dirt || iblockstate1.getBlock() == Blocks.grass || ((iblockstate1.getBlock() == Blocks.sandstone && iblockstate1.getValue(BlockSandStone.TYPE) == BlockSandStone.EnumType.CAVE_SANDSTONE)))
                                             {
                                                 if (j2 - 1 < 10)
                                                 {

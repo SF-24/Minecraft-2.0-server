@@ -26,6 +26,10 @@ public class BlockSandStone extends Block
      */
     public int damageDropped(IBlockState state)
     {
+        if(state.getValue(TYPE)== EnumType.CAVE_SANDSTONE) {
+            return 0;
+        }
+
         return ((BlockSandStone.EnumType)state.getValue(TYPE)).getMetadata();
     }
 
@@ -62,7 +66,8 @@ public class BlockSandStone extends Block
     {
         DEFAULT(0, "sandstone", "default"),
         CHISELED(1, "chiseled_sandstone", "chiseled"),
-        SMOOTH(2, "smooth_sandstone", "smooth");
+        SMOOTH(2, "smooth_sandstone", "smooth"),
+        CAVE_SANDSTONE(3, "sandstone_cave", "cave");
 
         private static final BlockSandStone.EnumType[] META_LOOKUP = new BlockSandStone.EnumType[values().length];
         private final int metadata;
