@@ -33,6 +33,16 @@ public class ChunkPrimer
         return this.getBlockOfIndex(x << 12 | z << 8 | y);
     }
 
+    public short getBlockIdPure(int x, int y, int z)
+    {
+        return (short) (this.getBlock(x,y,z) >>> 4);
+    }
+
+    public short getBlockMeta(int x, int y, int z)
+    {
+        return (short) (this.getBlock(x, y, z) & 0xF);
+    }
+
     public short getBlockOfIndex(int index)
     {
         if (index >= 0 && index < this.data.length)

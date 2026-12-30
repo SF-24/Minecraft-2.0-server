@@ -4,6 +4,7 @@ package net.minecraft.world.gen;
 import com.google.common.base.Objects;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSand;
+import net.minecraft.block.BlockSandStone;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -17,9 +18,12 @@ import net.mineshaft.cavegen.CaveUtil;
 
 import java.util.Random;
 
+// Todo: Optimise
+
 public class MapGenCaves extends MapGenBase
 {
-    Random randDecorator = null;
+//    Random randDecorator = null;
+//    static final int CAVE_SANDSTONE_ID = 27;
 
     protected void addTunnel(long seed, int p_180703_3_, int p_180703_4_, ChunkPrimer p_180703_5_, double p_180703_6_, double p_180703_8_, double p_180703_10_)
     {
@@ -30,7 +34,7 @@ public class MapGenCaves extends MapGenBase
     {
         // Allocate random decorator if missing.
         // Warning: generation of cobwebs and cave decoration will vary and not be tied to the world seed!
-        if(randDecorator==null) randDecorator=new Random(seed);
+//        if(randDecorator==null) randDecorator=new Random(seed);
 
         CaveType caveType = CaveRegistry.getCaveType(worldObj.getBiomeGenForCoords((int) tunnelCentreX, (int) tunnelCentreZ).biomeID, (int) tunnelCentreX, (int) (tunnelCentreY + 0.5), (int) tunnelCentreZ);
 
@@ -46,12 +50,12 @@ public class MapGenCaves extends MapGenBase
             stepCount = i - random.nextInt(i / 4);
         }
 
-        boolean flag2 = false;
+        boolean isCircularRoom = false;
 
         if (setIncrement == -1)
         {
             setIncrement = stepCount / 2;
-            flag2 = true;
+            isCircularRoom = true;
         }
 
         int j = random.nextInt(stepCount / 2) + stepCount / 4;
@@ -82,14 +86,14 @@ public class MapGenCaves extends MapGenBase
             f1 = f1 + (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
             f = f + (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
 
-            if (!flag2 && setIncrement == j && baseRadius > 1.0F && stepCount > 0)
+            if (!isCircularRoom && setIncrement == j && baseRadius > 1.0F && stepCount > 0)
             {
                 this.addRoom(random.nextLong(), originX, originZ, chunkPrimer, tunnelCentreX, tunnelCentreY, tunnelCentreZ, random.nextFloat() * 0.5F + 0.5F, tunnelYaw - ((float)Math.PI / 2F), tunnelPitch / 3.0F, setIncrement, stepCount, 1.0D);
                 this.addRoom(random.nextLong(), originX, originZ, chunkPrimer, tunnelCentreX, tunnelCentreY, tunnelCentreZ, random.nextFloat() * 0.5F + 0.5F, tunnelYaw + ((float)Math.PI / 2F), tunnelPitch / 3.0F, setIncrement, stepCount, 1.0D);
                 return;
             }
 
-            if (flag2 || random.nextInt(4) != 0)
+            if (isCircularRoom || random.nextInt(4) != 0)
             {
                 double d4 = tunnelCentreX - d0;
                 double d5 = tunnelCentreZ - d1;
@@ -103,111 +107,144 @@ public class MapGenCaves extends MapGenBase
 
                 if (tunnelCentreX >= d0 - 16.0D - d2 * 2.0D && tunnelCentreZ >= d1 - 16.0D - d2 * 2.0D && tunnelCentreX <= d0 + 16.0D + d2 * 2.0D && tunnelCentreZ <= d1 + 16.0D + d2 * 2.0D)
                 {
-                    int k2 = MathHelper.floor_double(tunnelCentreX - d2) - originX * 16 - 1;
-                    int k = MathHelper.floor_double(tunnelCentreX + d2) - originX * 16 + 1;
-                    int l2 = MathHelper.floor_double(tunnelCentreY - d3) - 1;
-                    int l = MathHelper.floor_double(tunnelCentreY + d3) + 1;
-                    int i3 = MathHelper.floor_double(tunnelCentreZ - d2) - originZ * 16 - 1;
-                    int i1 = MathHelper.floor_double(tunnelCentreZ + d2) - originZ * 16 + 1;
+                    int minLocalX = MathHelper.floor_double(tunnelCentreX - d2) - originX * 16 - 1;
+                    int maxLocalX = MathHelper.floor_double(tunnelCentreX + d2) - originX * 16 + 1;
+                    int minY = MathHelper.floor_double(tunnelCentreY - d3) - 1;
+                    int maxY = MathHelper.floor_double(tunnelCentreY + d3) + 1;
+                    int minLocalZ = MathHelper.floor_double(tunnelCentreZ - d2) - originZ * 16 - 1;
+                    int maxLocalZ = MathHelper.floor_double(tunnelCentreZ + d2) - originZ * 16 + 1;
 
-                    if (k2 < 0)
+                    if (minLocalX < 0)
                     {
-                        k2 = 0;
+                        minLocalX = 0;
                     }
 
-                    if (k > 16)
+                    if (maxLocalX > 16)
                     {
-                        k = 16;
+                        maxLocalX = 16;
                     }
 
-                    if (l2 < 1)
+                    if (minY < 1)
                     {
-                        l2 = 1;
+                        minY = 1;
                     }
 
-                    if (l > 248)
+                    if (maxY > 248)
                     {
-                        l = 248;
+                        maxY = 248;
                     }
 
-                    if (i3 < 0)
+                    if (minLocalZ < 0)
                     {
-                        i3 = 0;
+                        minLocalZ = 0;
                     }
 
-                    if (i1 > 16)
+                    if (maxLocalZ > 16)
                     {
-                        i1 = 16;
+                        maxLocalZ = 16;
                     }
 
-                    boolean flag3 = false;
+                    boolean hitsWater = false;
 
-                    for (int j1 = k2; !flag3 && j1 < k; ++j1)
+                    for (int localX = minLocalX; !hitsWater && localX < maxLocalX; ++localX)
                     {
-                        for (int k1 = i3; !flag3 && k1 < i1; ++k1)
+                        for (int localZ = minLocalZ; !hitsWater && localZ < maxLocalZ; ++localZ)
                         {
-                            for (int l1 = l + 1; !flag3 && l1 >= l2 - 1; --l1)
+                            for (int localY = maxY + 1; !hitsWater && localY >= minY - 1; --localY)
                             {
-                                if (l1 >= 0 && l1 < 256)
+                                // Local Y is always >= to 0
+                                if (localY < 256)
                                 {
-                                    IBlockState iblockstate = chunkPrimer.getBlockState(j1, l1, k1);
+                                    IBlockState iblockstate = chunkPrimer.getBlockState(localX, localY, localZ);
 
+                                    // TODO: Review. Removed hits water variable
                                     if (iblockstate.getBlock() == Blocks.flowing_water || iblockstate.getBlock() == Blocks.water)
                                     {
-                                        flag3 = true;
+                                        hitsWater = true;
                                     }
 
-                                    if (l1 != l2 - 1 && j1 != k2 && j1 != k - 1 && k1 != i3 && k1 != i1 - 1)
+                                    if (localY != minY - 1 && localX != minLocalX && localX != maxLocalX - 1 && localZ != minLocalZ && localZ != maxLocalZ - 1)
                                     {
-                                        l1 = l2;
+                                        localY = minY;
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (!flag3)
+                    if (!hitsWater)
                     {
                         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
-                        for (int j3 = k2; j3 < k; ++j3)
+                        // Expand the shell by 1 to cover the wall
+                        int shellMinX = Math.max(0, minLocalX - 1);
+                        int shellMaxX = Math.min(16, maxLocalX + 1);
+                        int shellMinY = Math.max(4, minY - 1);
+                        int shellMaxY = Math.min(248, maxY + 1);
+                        int shellMinZ = Math.max(0, minLocalZ - 1);
+                        int shellMaxZ = Math.min(16, maxLocalZ + 1);
+
+                        // Determine the values of constants
+                        double horizontalShellMargin = 1.42D / d2;
+                        double verticalShellMargin = 1.0D / d3;
+
+                        double maxHorizSq = (1.0D + horizontalShellMargin) * (1.0D + horizontalShellMargin);
+                        double minFloorShellDy = -0.7D - verticalShellMargin;
+                        double shellRadiusLimit = 1.0D + Math.max(horizontalShellMargin, verticalShellMargin) * 2.0D;
+
+                        // Iterate through positions
+                        for (int localX = shellMinX; localX < shellMaxX; ++localX)
                         {
-                            double dz = ((double)(j3 + originX * 16) + 0.5D - tunnelCentreX) / d2;
+                            double dx = ((double)(localX + originX * 16) + 0.5D - tunnelCentreX) / d2;
 
-                            for (int i2 = i3; i2 < i1; ++i2)
+                            for (int localZ = shellMinZ; localZ < shellMaxZ; ++localZ)
                             {
-                                double dx = ((double)(i2 + originZ * 16) + 0.5D - tunnelCentreZ) / d2;
-                                boolean flag1 = false;
+                                double dz = ((double)(localZ + originZ * 16) + 0.5D - tunnelCentreZ) / d2;
+                                boolean isCarvingThroughGrassCoveredTerrain = false;
 
-                                if (dz * dz + dx * dx < 1.0D)
+                                if (dx * dx + dz * dz < maxHorizSq)
                                 {
-                                    for (int j2 = l; j2 > l2; --j2)
+                                    for (int localY = shellMaxY; localY >= shellMinY; --localY)
                                     {
-                                        double dy = ((double)(j2 - 1) + 0.5D - tunnelCentreY) / d3;
-
-                                        if (dy > -0.7D && dz * dz + dy * dy + dx * dx < 1.0D)
+                                        double dy = ((double)(localY - 1) + 0.5D - tunnelCentreY) / d3;
+                                        if (dy <= minFloorShellDy)
                                         {
-                                            IBlockState iblockstate1 = chunkPrimer.getBlockState(j3, j2, i2);
-                                            IBlockState iblockstate2 = (IBlockState)Objects.firstNonNull(chunkPrimer.getBlockState(j3, j2 + 1, i2), Blocks.air.getDefaultState());
+                                            break;
+                                        }
 
-                                            if (iblockstate1.getBlock() == Blocks.grass || iblockstate1.getBlock() == Blocks.mycelium)
+                                        // If within the cave carver air replacement area
+                                        if (dy > -0.7D && dx * dx + dy * dy + dz * dz < 1.0D)
+                                        {
+                                            IBlockState currentBlock = chunkPrimer.getBlockState(localX, localY, localZ);
+                                            IBlockState topBlock = Objects.firstNonNull(chunkPrimer.getBlockState(localX, localY + 1, localZ), Blocks.air.getDefaultState());
+
+                                            // Avoid carving through water
+//                                            if (currentBlock.getBlock().getMaterial() == Material.water
+//                                                    || topBlock.getBlock().getMaterial() == Material.water
+//                                                    || (localY >= 58 && isAdjacentToWater(chunkPrimer, localX, localY, localZ)))
+//                                            {
+//                                                continue;
+//                                            }
+
+                                            if (currentBlock.getBlock() == Blocks.grass || currentBlock.getBlock() == Blocks.mycelium)
                                             {
-                                                flag1 = true;
+                                                isCarvingThroughGrassCoveredTerrain = true;
                                             }
 
-                                            if (this.isCarvableBlock(iblockstate1, iblockstate2))
+                                            if (this.isCarvableBlock(currentBlock, topBlock))
                                             {
-                                                if (j2 - 1 < 4 /*was 10*/)
+                                                if (localY - 1 < 4 /*was 10*/)
                                                 {
-                                                    chunkPrimer.setBlockState(j3, j2, i2, Blocks.lava.getDefaultState());
+                                                    chunkPrimer.setBlockState(localX, localY, localZ, Blocks.lava.getDefaultState());
                                                 }
                                                 else
                                                 {
                                                     // Set air
-                                                    chunkPrimer.setBlockState(j3, j2, i2, Blocks.air.getDefaultState());
-                                                    if(chunkPrimer.getBlock(j3,j2+1,i2)==498) {
-                                                        chunkPrimer.setBlockFromId(j3,j2+1,i2, (short) 0);
+                                                    chunkPrimer.setBlockState(localX, localY, localZ, Blocks.air.getDefaultState());
+                                                    if(chunkPrimer.getBlock(localX,localY+1,localZ)==498) {
+                                                        chunkPrimer.setBlockFromId(localX,localY+1,localZ, (short) 0);
                                                     }
+
                                                     // Cave decoration logic, optimised
                                                     // Only 1/12 blocks attempt to decorate
                                                     // And function will only be parsed if the block is near a wall
@@ -218,15 +255,16 @@ public class MapGenCaves extends MapGenBase
 //                                                        }
 //                                                    }
 
-                                                    if (iblockstate2.getBlock() == Blocks.sand)
+                                                    if (topBlock.getBlock() == Blocks.sand)
                                                     {
-                                                        chunkPrimer.setBlockState(j3, j2 + 1, i2, iblockstate2.getValue(BlockSand.VARIANT) == BlockSand.EnumType.RED_SAND ? Blocks.red_sandstone.getDefaultState() : Blocks.sandstone.getDefaultState());
+                                                        chunkPrimer.setBlockState(localX, localY + 1, localZ, topBlock.getValue(BlockSand.VARIANT) == BlockSand.EnumType.RED_SAND ? Blocks.red_sandstone.getDefaultState() : Blocks.sandstone.getDefaultState());
                                                     }
 
-                                                    if (flag1 && chunkPrimer.getBlockState(j3, j2 - 1, i2).getBlock() == Blocks.dirt)
+                                                    // set grass if carving through it.
+                                                    if (isCarvingThroughGrassCoveredTerrain && chunkPrimer.getBlockIdPure(localX, localY - 1, localZ) == 3)
                                                     {
-                                                        blockpos$mutableblockpos.set(j3 + originX * 16, 0, i2 + originZ * 16);
-                                                        chunkPrimer.setBlockState(j3, j2 - 1, i2, this.worldObj.getBiomeGenForCoords(blockpos$mutableblockpos).topBlock.getBlock().getDefaultState());
+                                                        blockpos$mutableblockpos.set(localX + originX * 16, 0, localZ + originZ * 16);
+                                                        chunkPrimer.setBlockState(localX, localY - 1, localZ, this.worldObj.getBiomeGenForCoords(blockpos$mutableblockpos).topBlock.getBlock().getDefaultState());
                                                     }
 
                                                     // Change the surface:
@@ -234,12 +272,19 @@ public class MapGenCaves extends MapGenBase
                                                 }
                                             }
                                         }
+                                        else
+                                        {
+                                            // Otherwise, replace the cave walls
+                                            if(caveType!=null) {
+                                                caveType.decorateCaveWall(chunkPrimer,localX,localY,localZ,dx,dy,dz,shellRadiusLimit,isCircularRoom||baseRadius >= 3.5F);
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
 
-                        if (flag2)
+                        if (isCircularRoom)
                         {
                             break;
                         }
@@ -251,7 +296,7 @@ public class MapGenCaves extends MapGenBase
 
     protected boolean isCarvableBlock(IBlockState block, IBlockState blockAbove)
     {
-        return block.getBlock() == Blocks.stone ? true : (block.getBlock() == Blocks.dirt ? true : (block.getBlock() == Blocks.grass ? true : (block.getBlock() == Blocks.hardened_clay ? true : (block.getBlock() == Blocks.stained_hardened_clay ? true : (block.getBlock() == Blocks.sandstone ? true : (block.getBlock() == Blocks.red_sandstone ? true : (block.getBlock() == Blocks.mycelium ? true : (block.getBlock() == Blocks.snow_layer ? true : (block.getBlock() == Blocks.sand || block.getBlock() == Blocks.gravel) && blockAbove.getBlock().getMaterial() != Material.water))))))));
+        return block.getBlock() == Blocks.stone || block.getBlock() == Blocks.dirt || block.getBlock() == Blocks.grass || block.getBlock() == Blocks.hardened_clay || block.getBlock() == Blocks.stained_hardened_clay || block.getBlock() == Blocks.sandstone || block.getBlock() == Blocks.packed_ice /*&& block.getValue(BlockSandStone.TYPE) == BlockSandStone.EnumType.DEFAULT)*/ || block.getBlock() == Blocks.red_sandstone || block.getBlock() == Blocks.mycelium || block.getBlock() == Blocks.snow_layer || (block.getBlock() == Blocks.sand || block.getBlock() == Blocks.gravel) && blockAbove.getBlock().getMaterial() != Material.water;
     }
 
     protected boolean isCarvableBlock(int idOfBlockToRemove, int idOfBlockAbove)
@@ -300,5 +345,14 @@ public class MapGenCaves extends MapGenBase
                 this.addRoom(this.rand.nextLong(), p_180701_4_, p_180701_5_, chunkPrimerIn, d0, d1, d2, f2, f, f1, 0, 0, 1.0D);
             }
         }
+    }
+
+    // Important water check
+    private boolean isAdjacentToWater(ChunkPrimer primer, int x, int y, int z)
+    {
+        return (x > 0 && primer.getBlockState(x - 1, y, z).getBlock().getMaterial() == Material.water)
+                || (x < 15 && primer.getBlockState(x + 1, y, z).getBlock().getMaterial() == Material.water)
+                || (z > 0 && primer.getBlockState(x, y, z - 1).getBlock().getMaterial() == Material.water)
+                || (z < 15 && primer.getBlockState(x, y, z + 1).getBlock().getMaterial() == Material.water);
     }
 }
